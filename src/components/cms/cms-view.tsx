@@ -72,12 +72,12 @@ const SECTIONS: Array<{ key: string; title: string; hint: string; fields: FieldD
  */
 const DEFAULT_CMS: CmsContent = {
   hero: {
-    title_en: 'Tell us your problem — we’ll take it from there',
-    title_bn: 'আপনার সমস্যা বলুন — বাকিটা আমরা করব',
+    title_en: 'Your doctor, your serial, and a trusted companion by your side',
+    title_bn: 'সঠিক ডাক্তার, নিশ্চিত সিরিয়াল, আর পাশে থাকবে বিশ্বস্ত একজন সঙ্গী',
     subtitle_en:
-      'Our team listens to you, counsels you on which doctor fits you best, talks to the doctor on your behalf, and takes care of your serial — you just show up.',
+      'Tell us your problem — we match you with a BMDC-verified specialist without any broker games, book your serial, and a trained medical attendant can take you from home to hospital and safely back.',
     subtitle_bn:
-      'আমাদের টিম আপনার কথা শুনে কাউন্সেলিং করবে, আপনার সমস্যার সাথে সবচেয়ে মানানসই ডাক্তার বাছাই করবে, আপনার হয়ে ডাক্তারের সাথে কথা বলবে — আর সিরিয়াল নিয়ে দেবে। আপনি শুধু চেম্বারে যান।',
+      'আপনার সমস্যা বলুন — দালাল ছাড়াই BMDC-স্বীকৃত সঠিক বিশেষজ্ঞ ঠিক করে দেব, সিরিয়াল নিয়ে দেব, আর চাইলে প্রশিক্ষিত মেডিকেল অ্যাটেনডেন্ট বাসা থেকে হাসপাতাল—আবার বাসায়—পৌঁছে দিয়ে আসবে।',
   },
   banner: { text_en: '', text_bn: '' },
   contact: {
@@ -86,8 +86,9 @@ const DEFAULT_CMS: CmsContent = {
     address: '',
   },
   about: {
-    text_en: 'Tell us your problem — we find the best doctor and take your serial.',
-    text_bn: 'আপনার সমস্যা বলুন — সেরা ডাক্তার খুঁজে সিরিয়াল নিয়ে দিচ্ছি আমরাই।',
+    text_en:
+      'The right doctor, a confirmed serial, and a trusted companion at the hospital — healthcare navigation without brokers.',
+    text_bn: 'সঠিক ডাক্তার, নিশ্চিত সিরিয়াল আর হাসপাতালে বিশ্বস্ত সঙ্গী — দালালমুক্ত চিকিৎসা নেভিগেশন।',
   },
   footer: { text_en: '', text_bn: '' },
 };
