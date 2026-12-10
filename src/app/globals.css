@@ -1,0 +1,59 @@
+@import "tailwindcss";
+
+/* ---------------------------------------------------------------------------
+ * Design tokens — matches the main website's palette (teal + navy + orange).
+ * ------------------------------------------------------------------------- */
+:root {
+  --background: #f4faf9;
+  --surface: #ffffff;
+  --border: #dbe8e5;
+  --foreground: #1f2937;
+  --muted: #55677a;
+
+  --primary: #0e9f8e;
+  --primary-strong: #0b8577;
+  --primary-soft: #e0f3f0;
+  --primary-foreground: #ffffff;
+  --navy: #12324a;
+
+  --cta: #f59e0b;
+  --cta-strong: #d97706;
+
+  --danger: #d93025;
+  --danger-soft: #fdecea;
+
+  --ring: #0e9f8e;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-border: var(--border);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-primary: var(--primary);
+  --color-primary-strong: var(--primary-strong);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-navy: var(--navy);
+  --color-cta: var(--cta);
+  --color-cta-strong: var(--cta-strong);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-ring: var(--ring);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@layer base {
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
