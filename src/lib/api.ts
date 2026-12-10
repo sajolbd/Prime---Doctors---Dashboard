@@ -17,7 +17,31 @@ import type {
 /**
  * BACKEND API LAYER — every call goes to this app's own /api/* which Next.js
  * rewrites (proxy) to the Express backend. Same-origin => cookies just work.
+ *
+ * Auth is dual-mode: the backend sets an httpOnly cookie AND returns the JWT
+ * in the login response. The token is kept in localStorage and sent as an
+ * Authorization: Bearer header, so sign-in survives browsers that block or
+ * drop cookies (Safari ITP, Brave shields, strict Chrome settings).
  */
+
+const TOKEN_KEY = 'pd_admin_token';
+
+function readStoredToken(): string | null {
+  try {
+    return localStorage.getItem(TOKEN_KEY);
+  } catch {
+    return null; // storage unavailable
+  }
+}
+
+function storeToken(token: string | null): void {
+  try {
+    if (token) localStorage.setItem(TOKEN_KEY, token);
+    else localStorage.removeItem(TOKEN_KEY);
+  } catch {
+    // storage unavailable — cookie auth still works
+  }
+}
 
 export class ApiError extends Error {
   readonly status: number;
@@ -35,10 +59,14 @@ async function request<T>(
   options: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   const { method = 'GET', body } = options;
+  const headers: Record<string, string> = {};
+  const token = readStoredToken();
+  if (token) headers.Authorization = `Bearer ${token}`;
+  if (body !== undefined) headers['Content-Type'] = 'application/json';
   const response = await fetch(path, {
     method,
     credentials: 'same-origin',
-    headers: body !== undefined ? { 'Content-Type': 'application/json' } : undefined,
+    headers,
     body: body !== undefined ? JSON.stringify(body) : undefined,
     cache: 'no-store',
   });
@@ -71,21 +99,24 @@ function soft<T>(fallback: T, run: () => Promise<T>): Promise<T> {
 // ---------------------------------------------------------------------------
 
 export async function adminLogin(username: string, password: string): Promise<AdminUser> {
-  const data = await request<{ user: AdminUser }>('/api/admin/login', {
+  const data = await request<{ user: AdminUser; token?: string }>('/api/admin/login', {
     method: 'POST',
     body: { username, password },
   });
+  if (data.token) storeToken(data.token);
   return data.user;
 }
 
 export async function getAdmin(): Promise<AdminUser | null> {
   return soft<AdminUser | null>(null, async () => {
     const data = await request<{ user: AdminUser | null }>('/api/admin/me');
+    if (!data.user) storeToken(null); // stale token — drop it
     return data.user;
   });
 }
 
 export async function adminLogout(): Promise<void> {
+  storeToken(null);
   await request('/api/admin/logout', { method: 'POST' }).catch(() => undefined);
 }
 
