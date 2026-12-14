@@ -1,5 +1,5 @@
-import { StaffView } from '@/components/staff/staff-view';
+import { AdminsView } from '@/components/admins/admins-view';
 
 export default function StaffPage() {
-  return <StaffView />;
+  return <AdminsView />;
 }

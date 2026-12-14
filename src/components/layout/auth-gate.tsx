@@ -5,22 +5,27 @@ import { useEffect, useState, type ReactNode } from 'react';
 import { getAdmin } from '@/lib/api';
 import { AdminContext } from './admin-context';
 import { Skeleton } from '@/components/ui/feedback';
+import type { AdminUser } from '@/types';
 
 /** Fetches the signed-in admin; redirects to /login when absent. */
 export function AuthGate({ children }: { children: ReactNode }) {
   const router = useRouter();
-  const [user, setUser] = useState<import('@/types').AdminUser | null | 'loading'>('loading');
+  const [user, setUser] = useState<AdminUser | null | 'loading'>('loading');
 
   useEffect(() => {
     let cancelled = false;
-    getAdmin().then((found) => {
-      if (cancelled) return;
-      if (!found) {
-        router.replace('/login');
-        return;
-      }
-      setUser(found);
-    });
+    getAdmin()
+      .then((found) => {
+        if (cancelled) return;
+        if (!found) {
+          router.replace('/login');
+          return;
+        }
+        setUser(found);
+      })
+      .catch(() => {
+        if (!cancelled) router.replace('/login');
+      });
     return () => {
       cancelled = true;
     };
@@ -40,5 +45,5 @@ export function AuthGate({ children }: { children: ReactNode }) {
 
   if (!user) return null;
 
-  return <AdminContext.Provider value={user}>{children}</AdminContext.Provider>;
+  return <AdminContext.Provider value={{ user, setUser }}>{children}</AdminContext.Provider>;
 }

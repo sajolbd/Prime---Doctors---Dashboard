@@ -1,8 +1,10 @@
 import type {
+  AdminPermission,
   AdminRole,
   AdminUser,
   Appointment,
   AppointmentStatus,
+  AuditLogEntry,
   ChatMessage,
   ChatSession,
   CmsContent,
@@ -10,6 +12,7 @@ import type {
   Doctor,
   LocationNode,
   PagedDoctors,
+  ReportSummary,
   Speciality,
   Symptom,
 } from '@/types';
@@ -118,6 +121,21 @@ export async function getAdmin(): Promise<AdminUser | null> {
 export async function adminLogout(): Promise<void> {
   storeToken(null);
   await request('/api/admin/logout', { method: 'POST' }).catch(() => undefined);
+}
+
+export async function updateAdminProfile(input: { name: string; phone: string }): Promise<AdminUser> {
+  const data = await request<{ user: AdminUser }>('/api/admin/profile', {
+    method: 'PATCH',
+    body: input,
+  });
+  return data.user;
+}
+
+export async function changeAdminPassword(currentPassword: string, newPassword: string): Promise<void> {
+  await request('/api/admin/change-password', {
+    method: 'POST',
+    body: { currentPassword, newPassword },
+  });
 }
 
 // ---------------------------------------------------------------------------
@@ -251,25 +269,39 @@ export async function createStaff(input: {
   active: boolean;
   username: string;
   password: string;
+  permissions?: AdminPermission[];
 }): Promise<DemoStaff> {
   return request<DemoStaff>('/api/staff', { method: 'POST', body: input });
 }
 
 export async function updateStaff(
   id: string,
-  input: { name: string; role: AdminRole; phone: string; active: boolean; password?: string },
+  input: {
+    name: string;
+    role: AdminRole;
+    phone: string;
+    active: boolean;
+    password?: string;
+    permissions?: AdminPermission[];
+  },
 ): Promise<DemoStaff> {
   return request<DemoStaff>(`/api/staff/${id}`, { method: 'PUT', body: input });
 }
 
-export async function deleteStaff(id: string): Promise<boolean> {
-  try {
-    await request(`/api/staff/${id}`, { method: 'DELETE' });
-    return true;
-  } catch (error) {
-    if (error instanceof ApiError && error.code === 'last_admin') return false;
-    throw error;
-  }
+export async function toggleStaffStatus(id: string, active: boolean): Promise<DemoStaff> {
+  return request<DemoStaff>(`/api/staff/${id}/status`, { method: 'PATCH', body: { active } });
+}
+
+export async function changeStaffRole(id: string, role: AdminRole): Promise<DemoStaff> {
+  return request<DemoStaff>(`/api/staff/${id}/role`, { method: 'PATCH', body: { role } });
+}
+
+export async function resetStaffPassword(id: string, password: string): Promise<void> {
+  await request(`/api/staff/${id}/reset-password`, { method: 'PATCH', body: { password } });
+}
+
+export async function deleteStaff(id: string): Promise<void> {
+  await request(`/api/staff/${id}`, { method: 'DELETE' });
 }
 
 // ---------------------------------------------------------------------------
@@ -324,4 +356,25 @@ export async function getCmsContent(): Promise<CmsContent> {
 
 export async function updateCmsSection(key: string, values: Record<string, string>): Promise<void> {
   await request(`/api/cms/${key}`, { method: 'PUT', body: { values } });
+}
+
+// ---------------------------------------------------------------------------
+// Reports & Audit Logs (admin role only)
+// ---------------------------------------------------------------------------
+
+export async function getReportSummary(params: { from?: string; to?: string; doctorId?: string } = {}): Promise<ReportSummary> {
+  const search = new URLSearchParams();
+  if (params.from) search.set('from', params.from);
+  if (params.to) search.set('to', params.to);
+  if (params.doctorId) search.set('doctorId', params.doctorId);
+  const qs = search.toString();
+  return request<ReportSummary>(`/api/reports/summary${qs ? `?${qs}` : ''}`);
+}
+
+export async function getAuditLogs(action?: string): Promise<AuditLogEntry[]> {
+  return soft<AuditLogEntry[]>([], async () => {
+    const qs = action ? `?action=${encodeURIComponent(action)}` : '';
+    const data = await request<{ items: AuditLogEntry[] }>(`/api/audit-logs${qs}`);
+    return data.items;
+  });
 }
